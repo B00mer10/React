@@ -1,0 +1,286 @@
+====================================================
+ASSIGNMENT 1
+====================================================
+
+SET A
+
+1. Create a child process using fork(), display parent and child process id.
+Child process will display the message “Hello World” and the parent
+process should display “Hi”.
+
+Answer:
+
+#include <stdio.h>
+#include <unistd.h>
+
+int main() {
+    int pid = fork();
+
+    if (pid == 0) {
+        printf("Child Process ID: %d\n", getpid());
+        printf("Hello World\n");
+    } else {
+        printf("Parent Process ID: %d\n", getpid());
+        printf("Hi\n");
+    }
+
+    return 0;
+}
+
+----------------------------------------------------
+
+2. Creating a child process using the command exec().
+Note down process ids of the parent and the child processes,
+check whether the control is given back to the parent after
+the child process terminates.
+
+Write a similar program using execv() and execvp()
+and observe the differences in behaviours of the commands.
+
+Answer (execl):
+
+#include <stdio.h>
+#include <unistd.h>
+
+int main() {
+    printf("Before execl()\n");
+    execl("/bin/ls", "ls", NULL);
+    printf("This will not execute\n");
+    return 0;
+}
+
+Answer (execv):
+
+#include <stdio.h>
+#include <unistd.h>
+
+int main() {
+    char *args[] = {"ls", "-l", NULL};
+
+    printf("Before execv()\n");
+    execv("/bin/ls", args);
+    printf("This will not execute\n");
+
+    return 0;
+}
+
+Answer (execvp):
+
+#include <stdio.h>
+#include <unistd.h>
+
+int main() {
+    char *args[] = {"ls", "-l", NULL};
+
+    printf("Before execvp()\n");
+    execvp("ls", args);
+    printf("This will not execute\n");
+
+    return 0;
+}
+
+----------------------------------------------------
+
+3. Creating a child process without terminating the parent process.
+Write a program to create a child process using fork().
+The parent should goto sleep state and child process should
+begin its execution. In the child process, use execl()
+to execute the “ls” command.
+
+Answer:
+
+#include <stdio.h>
+#include <unistd.h>
+
+int main() {
+    int pid = fork();
+
+    if (pid == 0) {
+        printf("Child executing ls command...\n");
+        execl("/bin/ls", "ls", NULL);
+    } else {
+        sleep(5);
+        printf("Parent wakes up after sleep\n");
+    }
+
+    return 0;
+}
+
+====================================================
+SET B
+====================================================
+
+1. Write a program to illustrate the concept of orphan process
+(Using fork() and sleep()).
+
+Answer:
+
+#include <stdio.h>
+#include <unistd.h>
+
+int main() {
+    int pid = fork();
+
+    if (pid > 0) {
+        printf("Parent process exiting...\n");
+    } else {
+        sleep(5);
+        printf("Child Process ID: %d\n", getpid());
+        printf("New Parent ID: %d\n", getppid());
+    }
+
+    return 0;
+}
+
+----------------------------------------------------
+
+2. Write a program that demonstrates the use of nice() system call.
+After a child process is started using fork(), assign higher
+priority to the child using nice() system call.
+
+Answer:
+
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/resource.h>
+
+int main() {
+    int pid = fork();
+
+    if (pid == 0) {
+        int val = nice(-5);
+        printf("Child Priority Changed: %d\n", val);
+    } else {
+        printf("Parent Process Running\n");
+    }
+
+    return 0;
+}
+
+----------------------------------------------------
+
+3. Write a program to find the execution time taken for execution
+of a given set of instructions (Hint: use clock() function.
+This function clock() is called at the beginning of program and
+again at the end of the program and the difference between the
+values returned gives the time spent by processor on the program.)
+
+Answer:
+
+#include <stdio.h>
+#include <time.h>
+
+int main() {
+    clock_t start, end;
+    double time_taken;
+
+    start = clock();
+
+    for (long i = 0; i < 100000000; i++);
+
+    end = clock();
+
+    time_taken = (double)(end - start) / CLOCKS_PER_SEC;
+
+    printf("Execution Time = %f seconds\n", time_taken);
+
+    return 0;
+}
+
+====================================================
+SET C
+====================================================
+
+1. Implement the shell program that accepts the command at $
+prompt displayed by your shell (myshell$).
+Implement the “count” command by creating child process
+which works as follows:
+
+myshell$ count c filename : To display the number of characters
+myshell$ count w filename : To display the number of words
+myshell$ count l filename : To display the number of lines
+
+Answer:
+
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(int argc, char *argv[]) {
+    FILE *fp;
+    char ch;
+    int chars = 0, words = 0, lines = 0;
+
+    fp = fopen(argv[2], "r");
+
+    if (fp == NULL) {
+        printf("File not found\n");
+        return 1;
+    }
+
+    while ((ch = fgetc(fp)) != EOF) {
+        chars++;
+
+        if (ch == '\n')
+            lines++;
+
+        if (ch == ' ' || ch == '\n')
+            words++;
+    }
+
+    if (argv[1][0] == 'c')
+        printf("Characters = %d\n", chars);
+    else if (argv[1][0] == 'w')
+        printf("Words = %d\n", words);
+    else if (argv[1][0] == 'l')
+        printf("Lines = %d\n", lines);
+
+    fclose(fp);
+    return 0;
+}
+
+----------------------------------------------------
+
+2. Extend the shell to implement the commands “list”
+which works as follows:
+
+myshell$ list f dirname : It will display filenames
+myshell$ list n dirname : It will count the number of entries
+myshell$ list i dirname : It will display filenames and inode number
+
+Answer:
+
+#include <stdio.h>
+#include <dirent.h>
+
+int main(int argc, char *argv[]) {
+    DIR *dir;
+    struct dirent *de;
+    int count = 0;
+
+    dir = opendir(argv[2]);
+
+    if (dir == NULL) {
+        printf("Cannot open directory\n");
+        return 1;
+    }
+
+    while ((de = readdir(dir)) != NULL) {
+
+        if (argv[1][0] == 'f') {
+            printf("%s\n", de->d_name);
+        }
+
+        else if (argv[1][0] == 'i') {
+            printf("%s\t%ld\n", de->d_name, de->d_ino);
+        }
+
+        count++;
+    }
+
+    if (argv[1][0] == 'n') {
+        printf("Entries = %d\n", count);
+    }
+
+    closedir(dir);
+    return 0;
+}

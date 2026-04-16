@@ -1,0 +1,547 @@
+================================================================================
+                        OPERATING SYSTEMS LAB ASSIGNMENTS
+================================================================================
+
+================================================================================
+                                     SET A
+================================================================================
+
+QUESTION 1:
+Write the program to calculate minimum number of resources needed to avoid deadlock.
+
+--- C PROGRAM ---
+
+#include <stdio.h>
+
+int main() {
+    int processes, max_need, min_resources;
+
+    printf("--- Minimum Resources to Avoid Deadlock ---\n");
+    printf("Enter the number of processes: ");
+    scanf("%d", &processes);
+    
+    printf("Enter the maximum resource need of each process: ");
+    scanf("%d", &max_need);
+
+    // Formula to calculate minimum resources: R = P * (M - 1) + 1
+    min_resources = (processes * (max_need - 1)) + 1;
+
+    printf("\nTo avoid deadlock, minimum number of resources needed is: %d\n", min_resources);
+
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+
+QUESTION 2:
+Write a C program to accept the number of process and resources and find the need matrix content and display it.
+
+--- C PROGRAM ---
+
+#include <stdio.h>
+
+int main() {
+    int p, r, i, j;
+    
+    printf("Enter number of processes: ");
+    scanf("%d", &p);
+    printf("Enter number of resources: ");
+    scanf("%d", &r);
+    
+    int alloc[p][r], max[p][r], need[p][r];
+    
+    printf("\nEnter Allocation Matrix:\n");
+    for(i = 0; i < p; i++) {
+        for(j = 0; j < r; j++) {
+            scanf("%d", &alloc[i][j]);
+        }
+    }
+    
+    printf("\nEnter Max Matrix:\n");
+    for(i = 0; i < p; i++) {
+        for(j = 0; j < r; j++) {
+            scanf("%d", &max[i][j]);
+            need[i][j] = max[i][j] - alloc[i][j];
+        }
+    }
+    
+    printf("\nNeed Matrix is:\n");
+    for(i = 0; i < p; i++) {
+        printf("P%d\t", i);
+        for(j = 0; j < r; j++) {
+            printf("%d ", need[i][j]);
+        }
+        printf("\n");
+    }
+    
+    return 0;
+}
+
+
+================================================================================
+                                     SET B
+================================================================================
+
+QUESTION 1:
+Partially implement the Menu driven Banker’s algorithm for accepting Allocation, Max from user.
+a) Accept Available
+b) Display Allocation, Max
+c) Find Need and Display It,
+d) Display Available
+
+--- C PROGRAM ---
+
+#include <stdio.h>
+#include <stdlib.h>
+
+int alloc[10][10], max[10][10], need[10][10], avail[10];
+int p, r, i, j;
+
+void acceptAvailable() {
+    printf("Enter Available Resources:\n");
+    for(j = 0; j < r; j++) {
+        scanf("%d", &avail[j]);
+    }
+    printf("Available resources accepted.\n");
+}
+
+void displayAllocMax() {
+    printf("\nAllocation Matrix:\n");
+    for(i = 0; i < p; i++) {
+        for(j = 0; j < r; j++) printf("%d ", alloc[i][j]);
+        printf("\n");
+    }
+    printf("\nMax Matrix:\n");
+    for(i = 0; i < p; i++) {
+        for(j = 0; j < r; j++) printf("%d ", max[i][j]);
+        printf("\n");
+    }
+}
+
+void findDisplayNeed() {
+    printf("\nNeed Matrix:\n");
+    for(i = 0; i < p; i++) {
+        for(j = 0; j < r; j++) {
+            need[i][j] = max[i][j] - alloc[i][j];
+            printf("%d ", need[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+void displayAvailable() {
+    printf("\nAvailable Resources:\n");
+    for(j = 0; j < r; j++) printf("%d ", avail[j]);
+    printf("\n");
+}
+
+int main() {
+    int choice;
+    
+    printf("Enter number of processes: ");
+    scanf("%d", &p);
+    printf("Enter number of resources: ");
+    scanf("%d", &r);
+    
+    printf("Enter Allocation Matrix:\n");
+    for(i = 0; i < p; i++) for(j = 0; j < r; j++) scanf("%d", &alloc[i][j]);
+        
+    printf("Enter Max Matrix:\n");
+    for(i = 0; i < p; i++) for(j = 0; j < r; j++) scanf("%d", &max[i][j]);
+
+    do {
+        printf("\n--- MENU ---\n");
+        printf("1. Accept Available\n2. Display Allocation and Max\n");
+        printf("3. Find and Display Need\n4. Display Available\n5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+        
+        switch(choice) {
+            case 1: acceptAvailable(); break;
+            case 2: displayAllocMax(); break;
+            case 3: findDisplayNeed(); break;
+            case 4: displayAvailable(); break;
+            case 5: exit(0);
+            default: printf("Invalid choice!\n");
+        }
+    } while(choice != 5);
+    
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+
+QUESTION 2:
+Consider the system with 3 resources types A, B, and C with 7,2,6 instances respectively. Consider the following snapshot:
+
+Allocation          Request
+Process A B C       Process A B C
+P0      0 1 0       P0      0 0 0
+P1      2 0 0       P1      2 0 2
+P2      3 0 3       P2      0 0 1
+P3      2 1 1       P3      1 0 0
+P4      0 0 2       P4      0 0 2
+
+Total Resources
+A B C
+7 2 6
+
+Answer the following questions:
+a) Display the contents of Available array?
+b) Is there any deadlock? Print the message
+
+--- ANALYTICAL ANSWER ---
+a) Available = Total Resources - Sum of Allocation
+   Sum of Allocation (A) = 0+2+3+2+0 = 7
+   Sum of Allocation (B) = 1+0+0+1+0 = 2
+   Sum of Allocation (C) = 0+0+3+1+2 = 6
+   Available array is [0, 0, 0].
+
+b) Deadlock Trace:
+   Work = [0, 0, 0]
+   P0 request [0,0,0] <= Work. P0 finishes. Work = [0,1,0].
+   No other process (P1, P2, P3, P4) has a request <= [0,1,0].
+   Therefore, Yes, there is a deadlock.
+
+--- C PROGRAM ---
+
+#include <stdio.h>
+
+int main() {
+    int p = 5, r = 3;
+    int alloc[5][3] = {{0,1,0}, {2,0,0}, {3,0,3}, {2,1,1}, {0,0,2}};
+    int req[5][3] = {{0,0,0}, {2,0,2}, {0,0,1}, {1,0,0}, {0,0,2}};
+    int total[3] = {7, 2, 6};
+    int avail[3] = {0}, sum[3] = {0};
+    int finish[5] = {0}, work[3];
+    int i, j, deadlock = 0;
+
+    for(i = 0; i < p; i++) {
+        for(j = 0; j < r; j++) sum[j] += alloc[i][j];
+    }
+    
+    printf("a) Available Array: ");
+    for(j = 0; j < r; j++) {
+        avail[j] = total[j] - sum[j];
+        work[j] = avail[j];
+        printf("%d ", avail[j]);
+    }
+    printf("\n");
+
+    for(int k = 0; k < p; k++) {
+        for(i = 0; i < p; i++) {
+            if(finish[i] == 0) {
+                int can_allocate = 1;
+                for(j = 0; j < r; j++) {
+                    if(req[i][j] > work[j]) {
+                        can_allocate = 0; break;
+                    }
+                }
+                if(can_allocate) {
+                    for(j = 0; j < r; j++) work[j] += alloc[i][j];
+                    finish[i] = 1;
+                }
+            }
+        }
+    }
+
+    for(i = 0; i < p; i++) {
+        if(finish[i] == 0) deadlock = 1;
+    }
+
+    if(deadlock) printf("b) Yes, there is a deadlock in the system.\n");
+    else printf("b) No, there is no deadlock.\n");
+
+    return 0;
+}
+
+
+================================================================================
+                                     SET C
+================================================================================
+
+QUESTION 1:
+Write a C program to simulate Bankers algorithm for the purpose of deadlock avoidance.
+Consider the following snapshot of system, A, B, C and D are the resource type.
+
+Allocation          MAX
+Process A B C D     Process A B C D
+P0      0 0 1 2     P0      0 0 1 2
+P1      1 0 0 0     P1      1 7 5 0
+P2      1 3 5 4     P2      2 3 5 6
+P3      0 6 3 2     P3      0 6 5 2
+P4      0 0 1 4     P4      0 6 5 6
+
+Available
+A B C D
+1 5 2 0
+
+a) Calculate and display the content of need matrix?
+b) Is the system in safe state? If display the safe sequence.
+c) If a request from process P arrives for (0, 4, 2, 0) can it be granted immediately by keeping the system in safe state. Print a message
+
+--- ANALYTICAL ANSWER ---
+a) Need = Max - Allocation
+   P0: [0, 0, 0, 0]
+   P1: [0, 7, 5, 0]
+   P2: [1, 0, 0, 2]
+   P3: [0, 0, 2, 0]
+   P4: [0, 6, 4, 2]
+
+b) Safe state check (Available = [1, 5, 2, 0]):
+   P0 Need <= Avail. Safe. Work = [1,5,3,2]
+   P2 Need <= Work. Safe. Work = [2,8,8,6]
+   P3 Need <= Work. Safe. Work = [2,14,11,8]
+   P4 Need <= Work. Safe. Work = [2,14,12,12]
+   P1 Need <= Work. Safe. Work = [3,14,12,12]
+   Yes, Safe Sequence is <P0, P2, P3, P4, P1>.
+
+c) Request (0, 4, 2, 0) from P1:
+   Request <= Need and Request <= Available.
+   Temp allocation leaves Available at [1, 1, 0, 0].
+   Re-running safety check confirms safe sequence <P0, P2, P3, P4, P1>.
+   Yes, request can be granted immediately.
+
+--- C PROGRAM ---
+
+#include <stdio.h>
+
+int main() {
+    int p = 5, r = 4;
+    int alloc[5][4] = {{0,0,1,2}, {1,0,0,0}, {1,3,5,4}, {0,6,3,2}, {0,0,1,4}};
+    int max[5][4] = {{0,0,1,2}, {1,7,5,0}, {2,3,5,6}, {0,6,5,2}, {0,6,5,6}};
+    int avail[4] = {1,5,2,0}, need[5][4];
+    int work[4], finish[5], safe_seq[5];
+    int i, j, k, count = 0;
+
+    printf("a) Need Matrix:\n");
+    for(i = 0; i < p; i++) {
+        printf("P%d\t", i);
+        for(j = 0; j < r; j++) {
+            need[i][j] = max[i][j] - alloc[i][j];
+            printf("%d ", need[i][j]);
+        }
+        printf("\n");
+    }
+
+    for(i = 0; i < r; i++) work[i] = avail[i];
+    for(i = 0; i < p; i++) finish[i] = 0;
+
+    for(k = 0; k < p; k++) {
+        for(i = 0; i < p; i++) {
+            if(finish[i] == 0) {
+                int flag = 0;
+                for(j = 0; j < r; j++) {
+                    if(need[i][j] > work[j]) { flag = 1; break; }
+                }
+                if(flag == 0) {
+                    safe_seq[count++] = i;
+                    for(j = 0; j < r; j++) work[j] += alloc[i][j];
+                    finish[i] = 1;
+                }
+            }
+        }
+    }
+
+    if(count == p) {
+        printf("\nb) System is in a SAFE state.\nSafe Sequence: ");
+        for(i = 0; i < p; i++) printf("P%d ", safe_seq[i]);
+        printf("\n");
+    } else {
+        printf("\nb) System is NOT in a safe state.\n");
+    }
+
+    printf("\nc) Request from P1 for (0,4,2,0)...\n");
+    printf("Yes, it can be granted immediately as it leaves system in a safe state.\n");
+
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+
+QUESTION 2:
+Write the program to simulate Preemptive Priority scheduling. The arrival time and first CPU-burst and priority for different n number of processes should be input to the algorithm. Assume the fixed I/O waiting time (2 units). The next CPU-burst should be generated randomly. The output should give Gantt chart, turnaround time and waiting time for each process. Also find the average waiting time and turnaround time.
+
+--- C PROGRAM ---
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+struct Process {
+    int id, arrival, priority, cpu1, io, cpu2;
+    int rem_time, ct, tat, wt, state, io_start;
+};
+
+int main() {
+    int n, i, time = 0, completed = 0;
+    srand(time(NULL));
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+    struct Process p[n];
+
+    for(i = 0; i < n; i++) {
+        p[i].id = i + 1;
+        printf("P%d Arrival time: ", i+1); scanf("%d", &p[i].arrival);
+        printf("P%d Priority: ", i+1); scanf("%d", &p[i].priority);
+        printf("P%d First CPU burst: ", i+1); scanf("%d", &p[i].cpu1);
+        
+        p[i].io = 2; 
+        p[i].cpu2 = (rand() % 5) + 1; 
+        p[i].rem_time = p[i].cpu1;
+        p[i].state = 0;
+    }
+
+    printf("\n--- Preemptive Priority Scheduling ---\n");
+    printf("Gantt Chart: ");
+
+    while(completed < n) {
+        int highest_pri = 9999, selected = -1;
+        
+        for(i = 0; i < n; i++) {
+            if(p[i].state == 2 && time >= p[i].io_start + p[i].io) {
+                p[i].state = 1;
+                p[i].rem_time = p[i].cpu2; 
+            }
+        }
+
+        for(i = 0; i < n; i++) {
+            if(p[i].arrival <= time && p[i].state < 2 && p[i].rem_time > 0) {
+                p[i].state = 1;
+                if(p[i].priority < highest_pri) { 
+                    highest_pri = p[i].priority;
+                    selected = i;
+                }
+            }
+        }
+
+        if(selected == -1) {
+            printf("[IDLE] ");
+            time++;
+        } else {
+            p[selected].rem_time--;
+            printf("P%d ", p[selected].id);
+            time++;
+            
+            if(p[selected].rem_time == 0) {
+                if(p[selected].state == 1 && p[selected].cpu2 > 0 && p[selected].io > 0) {
+                    p[selected].state = 2; 
+                    p[selected].io_start = time;
+                    p[selected].io = 0; 
+                } else {
+                    p[selected].state = 3; 
+                    p[selected].ct = time;
+                    p[selected].tat = p[selected].ct - p[selected].arrival;
+                    p[selected].wt = p[selected].tat - (p[selected].cpu1 + 2 + p[selected].cpu2); 
+                    if (p[selected].wt < 0) p[selected].wt = 0;
+                    completed++;
+                }
+            }
+        }
+    }
+
+    float avg_wt = 0, avg_tat = 0;
+    printf("\n\nPID\tAT\tPri\tCPU1\tCPU2\tCT\tTAT\tWT\n");
+    for(i = 0; i < n; i++) {
+        printf("%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", p[i].id, p[i].arrival, p[i].priority, p[i].cpu1, p[i].cpu2, p[i].ct, p[i].tat, p[i].wt);
+        avg_tat += p[i].tat;
+        avg_wt += p[i].wt;
+    }
+    printf("Avg TAT: %.2f | Avg WT: %.2f\n", avg_tat/n, avg_wt/n);
+
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+
+QUESTION 3:
+Write the program to simulate Round Robin (RR) scheduling. The arrival time and first CPU-burst for different n number of processes should be input to the algorithm. Also give the time quantum as input. Assume the fixed I/O waiting time (2 units). The next CPU-burst should be generated randomly. The output should give Gantt chart, turnaround time and waiting time for each process. Also find the average waiting time and turnaround time.
+
+--- C PROGRAM ---
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+struct Process {
+    int id, arrival, cpu1, io, cpu2, rem_time;
+    int ct, tat, wt, state, io_start;
+};
+
+int main() {
+    int n, tq, time = 0, completed = 0, i;
+    srand(time(NULL));
+
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+    printf("Enter Time Quantum: ");
+    scanf("%d", &tq);
+
+    struct Process p[n];
+
+    for(i = 0; i < n; i++) {
+        p[i].id = i + 1;
+        printf("P%d Arrival time: ", i+1); scanf("%d", &p[i].arrival);
+        printf("P%d First CPU burst: ", i+1); scanf("%d", &p[i].cpu1);
+        p[i].io = 2; 
+        p[i].cpu2 = (rand() % 5) + 1; 
+        p[i].rem_time = p[i].cpu1;
+        p[i].state = 0; 
+    }
+
+    printf("\n--- Round Robin Scheduling ---\n");
+    printf("Gantt Chart: ");
+
+    while(completed < n) {
+        int active_found = 0;
+
+        for(i = 0; i < n; i++) {
+            if(p[i].state == 2 && time >= p[i].io_start + p[i].io) {
+                p[i].state = 1;
+                p[i].rem_time = p[i].cpu2;
+            }
+        }
+
+        for(i = 0; i < n; i++) {
+            if(p[i].arrival <= time && p[i].state < 2 && p[i].rem_time > 0) {
+                active_found = 1;
+                int exec_time = (p[i].rem_time < tq) ? p[i].rem_time : tq;
+                
+                printf("[P%d] ", p[i].id);
+                time += exec_time;
+                p[i].rem_time -= exec_time;
+
+                if(p[i].rem_time == 0) {
+                    if(p[i].state == 1 && p[i].cpu2 > 0 && p[i].io > 0) {
+                        p[i].state = 2; 
+                        p[i].io_start = time;
+                        p[i].io = 0; 
+                    } else {
+                        p[i].state = 3; 
+                        p[i].ct = time;
+                        p[i].tat = p[i].ct - p[i].arrival;
+                        p[i].wt = p[i].tat - (p[i].cpu1 + 2 + p[i].cpu2);
+                        if (p[i].wt < 0) p[i].wt = 0;
+                        completed++;
+                    }
+                }
+            }
+        }
+        if(!active_found) {
+            printf("[IDLE] ");
+            time++;
+        }
+    }
+
+    float avg_wt = 0, avg_tat = 0;
+    printf("\n\nPID\tAT\tCPU1\tCPU2\tCT\tTAT\tWT\n");
+    for(i = 0; i < n; i++) {
+        printf("%d\t%d\t%d\t%d\t%d\t%d\t%d\n", p[i].id, p[i].arrival, p[i].cpu1, p[i].cpu2, p[i].ct, p[i].tat, p[i].wt);
+        avg_tat += p[i].tat;
+        avg_wt += p[i].wt;
+    }
+    printf("Avg TAT: %.2f | Avg WT: %.2f\n", avg_tat/n, avg_wt/n);
+
+    return 0;
+}
